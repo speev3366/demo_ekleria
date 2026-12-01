@@ -1705,7 +1705,9 @@ body.menu-open .mobile-nav { transform: translateX(0); }
 .eclair-pedestal.trio img:not(:first-child) {
   position: absolute;
   z-index: -1;
-  opacity: .88;
+  /* fully opaque: on light glazes (white chocolate) any transparency let the medallion
+     lettering show through; the depth comes from the darkening filter alone */
+  opacity: 1;
   filter: brightness(.68) drop-shadow(0 24px 30px rgba(0, 0, 0, .55));
 }
 
