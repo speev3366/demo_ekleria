@@ -2088,6 +2088,7 @@ document.addEventListener("click", function (e) {
 
 /* ---------- inquiry form: designed dropdown ("Вие сте:") — the native <select> stays as the value holder ---------- */
 (function initInquirySelect() {
+  const CS_CSS = "/* designed dropdown for \"Вие сте:\" (the native list cannot be styled) */\n.inq-select.is-custom::after { display: none; }\n.inq-native { position: absolute !important; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }\n.cs { position: relative; }\n.cs-btn {\n  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 51px;\n  box-sizing: border-box; padding: 13px 44px 13px 16px; border-radius: 14px; text-align: left; cursor: pointer;\n  border: 1px solid rgba(138, 90, 40, .3);\n  background: linear-gradient(180deg, rgba(138, 90, 40, .07), rgba(255, 249, 236, .22));\n  box-shadow: inset 0 2px 5px rgba(107, 74, 34, .12), 0 1px 0 rgba(255, 250, 238, .55);\n  color: var(--ink); font: 500 16px/1.4 var(--sans);\n  transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);\n}\n.cs.is-empty .cs-val { color: rgba(91, 70, 48, .6); }\n.cs-btn::after { content: \"\"; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--bronze); border-bottom: 2px solid var(--bronze); rotate: 45deg; transition: rotate .25s var(--ease), margin-top .25s var(--ease); }\n.cs.is-open .cs-btn::after { rotate: 225deg; margin-top: -2px; }\n.cs-btn:focus-visible, .cs.is-open .cs-btn { outline: none; border-color: var(--gold); background: linear-gradient(180deg, rgba(138, 90, 40, .05), rgba(255, 249, 236, .38)); box-shadow: inset 0 2px 5px rgba(107, 74, 34, .1), 0 0 0 3px rgba(201, 151, 63, .28); }\n.cs-list {\n  position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; list-style: none;\n  max-height: min(340px, 60vh); overflow-y: auto; border-radius: 18px;\n  background: linear-gradient(160deg, var(--cocoa), var(--espresso));\n  border: 1px solid rgba(232, 181, 99, .4);\n  box-shadow: 0 22px 50px rgba(30, 17, 8, .45), inset 0 1px 0 rgba(246, 234, 210, .12);\n  animation: csIn .2s var(--ease);\n}\n.cs-list[hidden] { display: none; }\n@keyframes csIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }\n.cs-list li {\n  position: relative; display: flex; align-items: center; min-height: 44px; padding: 10px 40px 10px 16px; border-radius: 12px; cursor: pointer;\n  color: var(--cream-70); font: 600 .92rem/1.3 var(--sans); letter-spacing: .01em; text-transform: none;\n  transition: background .15s, color .15s;\n}\n.cs-list li.is-active { background: rgba(232, 181, 99, .16); color: var(--gold-3); }\n.cs-list li[aria-selected=\"true\"] { color: var(--gold-3); }\n.cs-list li[aria-selected=\"true\"]::after { content: \"\"; position: absolute; right: 16px; top: 50%; width: 5px; height: 10px; margin-top: -7px; border-right: 2px solid var(--gold-2); border-bottom: 2px solid var(--gold-2); rotate: 45deg; }\n.cs-list::-webkit-scrollbar { width: 8px; }\n.cs-list::-webkit-scrollbar-thumb { background: rgba(232, 181, 99, .35); border-radius: 8px; }\n.cs-list li::selection { background: transparent; }\n@media (prefers-reduced-motion: reduce) { .cs-list { animation: none; } .cs-btn::after { transition: none; } }\n";
   const select = document.querySelector("#inquiry-form select[name='business_type']");
   if (!select) return;
   const wrap = select.closest(".inq-select");
@@ -2098,6 +2099,13 @@ document.addEventListener("click", function (e) {
   ui.innerHTML = '<button type="button" class="cs-btn" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + uid + '-list"><span class="cs-val"></span></button>' +
     '<ul class="cs-list" role="listbox" id="' + uid + '-list" tabindex="-1" hidden></ul>';
   wrap.insertBefore(ui, select);
+  /* the dropdown carries its own styles, so a stale cached styles.css can never show it half-styled */
+  if (!document.getElementById("cs-style")) {
+    const st = document.createElement("style");
+    st.id = "cs-style";
+    st.textContent = CS_CSS;
+    document.head.appendChild(st);
+  }
   wrap.classList.add("is-custom");
   select.classList.add("inq-native");
   select.tabIndex = -1;
@@ -2121,8 +2129,8 @@ document.addEventListener("click", function (e) {
       list.appendChild(li);
       items.push(li);
     });
-    const chosen = items.find((li) => li.dataset.value === select.value);
-    val.textContent = chosen ? chosen.textContent : (placeholder ? placeholder.textContent : "");
+    const chosen = items.find((li) => li.dataset.value === select.value) || items[0];
+    val.textContent = chosen ? chosen.textContent : "";
     ui.classList.toggle("is-empty", !chosen);
     btn.setAttribute("aria-label", label() + " " + val.textContent);
   }
@@ -2182,4 +2190,9 @@ document.addEventListener("click", function (e) {
   /* the option texts are translated by setLanguage(): rebuild the list when they change */
   new MutationObserver(build).observe(select, { childList: true, characterData: true, subtree: true });
   build();
+  /* safety net: if the matching styles.css is not loaded (old cached/uploaded file), fall back to the plain select */
+  if (getComputedStyle(btn).display !== "flex") {
+    ui.remove(); wrap.classList.remove("is-custom"); select.classList.remove("inq-native");
+    select.removeAttribute("aria-hidden"); select.removeAttribute("tabindex");
+  }
 })();
