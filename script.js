@@ -2050,7 +2050,7 @@ document.addEventListener("click", function (e) {
     if (type && TYPE_IN_MESSAGE) data.message = "Вид обект: " + type + (data.message ? "\n" + data.message : "");
     if (!type || !data.company || !data.qty_month) {
       say(t("inq.errFields"), "error");
-      (!type ? f.business_type : !data.company ? f.company : f.qty_month).focus();
+      (!type ? (form.querySelector(".cs-btn") || f.business_type) : !data.company ? f.company : f.qty_month).focus();
       return;
     }
     if (!data.phone && !data.email) { say(t("inq.errContact"), "error"); f.phone.focus(); return; }
@@ -2084,4 +2084,102 @@ document.addEventListener("click", function (e) {
       button.textContent = t("inq.send");
     }
   });
+})();
+
+/* ---------- inquiry form: designed dropdown ("Вие сте:") — the native <select> stays as the value holder ---------- */
+(function initInquirySelect() {
+  const select = document.querySelector("#inquiry-form select[name='business_type']");
+  if (!select) return;
+  const wrap = select.closest(".inq-select");
+  const form = select.form;
+  const ui = document.createElement("div");
+  ui.className = "cs";
+  const uid = "cs-" + Math.random().toString(36).slice(2, 7);
+  ui.innerHTML = '<button type="button" class="cs-btn" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + uid + '-list"><span class="cs-val"></span></button>' +
+    '<ul class="cs-list" role="listbox" id="' + uid + '-list" tabindex="-1" hidden></ul>';
+  wrap.insertBefore(ui, select);
+  wrap.classList.add("is-custom");
+  select.classList.add("inq-native");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  const btn = ui.querySelector(".cs-btn"), list = ui.querySelector(".cs-list"), val = ui.querySelector(".cs-val");
+  let items = [], active = -1, typed = "", typedTimer = 0;
+  const label = () => { const l = select.closest("label"); const s = l && l.querySelector(":scope > span"); return s ? s.textContent : ""; };
+
+  function build() {
+    const options = Array.from(select.options);
+    const placeholder = options.find((o) => o.disabled);
+    list.textContent = "";
+    items = [];
+    options.filter((o) => !o.disabled).forEach((o, i) => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.id = uid + "-o" + i;
+      li.dataset.value = o.value;
+      li.textContent = o.textContent;
+      li.setAttribute("aria-selected", String(o.value === select.value));
+      list.appendChild(li);
+      items.push(li);
+    });
+    const chosen = items.find((li) => li.dataset.value === select.value);
+    val.textContent = chosen ? chosen.textContent : (placeholder ? placeholder.textContent : "");
+    ui.classList.toggle("is-empty", !chosen);
+    btn.setAttribute("aria-label", label() + " " + val.textContent);
+  }
+  function setActive(i) {
+    active = Math.max(0, Math.min(items.length - 1, i));
+    items.forEach((li, k) => li.classList.toggle("is-active", k === active));
+    if (items[active]) {
+      btn.setAttribute("aria-activedescendant", items[active].id);
+      items[active].scrollIntoView({ block: "nearest" });
+    }
+  }
+  function open() {
+    if (!list.hidden) return;
+    list.hidden = false;
+    ui.classList.add("is-open");
+    btn.setAttribute("aria-expanded", "true");
+    const sel = items.findIndex((li) => li.dataset.value === select.value);
+    setActive(sel < 0 ? 0 : sel);
+  }
+  function close() {
+    if (list.hidden) return;
+    list.hidden = true;
+    ui.classList.remove("is-open");
+    btn.setAttribute("aria-expanded", "false");
+    btn.removeAttribute("aria-activedescendant");
+  }
+  function choose(i) {
+    const li = items[i];
+    if (!li) return;
+    select.value = li.dataset.value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    build();
+    close();
+    btn.focus();
+  }
+  btn.addEventListener("click", () => (list.hidden ? open() : close()));
+  list.addEventListener("mousedown", (e) => e.preventDefault());
+  list.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) choose(items.indexOf(li)); });
+  list.addEventListener("mousemove", (e) => { const li = e.target.closest("li"); if (li) { const i = items.indexOf(li); if (i !== active) setActive(i); } });
+  btn.addEventListener("keydown", (e) => {
+    const k = e.key;
+    if (k === "ArrowDown" || k === "ArrowUp") { e.preventDefault(); if (list.hidden) open(); else setActive(active + (k === "ArrowDown" ? 1 : -1)); }
+    else if (k === "Home" && !list.hidden) { e.preventDefault(); setActive(0); }
+    else if (k === "End" && !list.hidden) { e.preventDefault(); setActive(items.length - 1); }
+    else if (k === "Enter" || k === " ") { if (!list.hidden) { e.preventDefault(); choose(active); } else if (k === " ") { e.preventDefault(); open(); } }
+    else if (k === "Escape") { if (!list.hidden) { e.preventDefault(); close(); } }
+    else if (k === "Tab") close();
+    else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      typed += k.toLowerCase(); clearTimeout(typedTimer); typedTimer = setTimeout(() => { typed = ""; }, 700);
+      const i = items.findIndex((li) => li.textContent.toLowerCase().startsWith(typed));
+      if (i >= 0) { if (list.hidden) open(); setActive(i); }
+    }
+  });
+  document.addEventListener("pointerdown", (e) => { if (!ui.contains(e.target)) close(); });
+  btn.addEventListener("blur", () => setTimeout(() => { if (!ui.contains(document.activeElement)) close(); }, 0));
+  if (form) form.addEventListener("reset", () => setTimeout(build, 0));
+  /* the option texts are translated by setLanguage(): rebuild the list when they change */
+  new MutationObserver(build).observe(select, { childList: true, characterData: true, subtree: true });
+  build();
 })();
