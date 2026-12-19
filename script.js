@@ -273,6 +273,27 @@ const translations = {
     "market.treatRest": " кафенета, магазини и хотели.",
     "market.corporate": "Фирмени поръчки, събития и кетъринг.",
     "contact.title": "Форми за контакт",
+    "inq.title": "Изпрати запитване",
+    "inq.intro": "Кафене, магазин, хотел или фирма? Кажете ни какво ви трябва и ще се свържем с вас с оферта.",
+    "inq.type": "Вид запитване",
+    "inq.typeHoreca": "Кафене, магазин, хотел",
+    "inq.typeFirm": "Фирма, събитие, кетъринг",
+    "inq.company": "Име на фирма / лице за контакт",
+    "inq.qty": "Еклери на месец (приблизително)",
+    "inq.qtyPh": "напр. 300",
+    "inq.phone": "Телефон",
+    "inq.email": "Имейл",
+    "inq.info": "Информация",
+    "inq.infoPh": "От кой вид еклери са ви нужни, колко често и къде да доставяме.",
+    "inq.hint": "Посочете поне телефон или имейл, за да се свържем с вас.",
+    "inq.send": "Изпрати запитване",
+    "inq.sending": "Изпращане…",
+    "inq.consent": "С изпращането се съгласявате да използваме данните ви само за да ви отговорим.",
+    "inq.ok": "Благодарим! Ще се свържем с вас.",
+    "inq.errGeneric": "Грешка, опитайте пак.",
+    "inq.errNet": "Няма връзка. Опитайте пак или ни се обадете.",
+    "inq.errContact": "Моля, посочете телефон или имейл, за да се свържем с вас.",
+    "inq.errFields": "Моля, попълнете името и приблизителното количество.",
     "footer.note": "Специализирана пекарна за еклери във Варна.",
     "footer.eik": "ЕИК 208432512",
     "footer.terms": "Общи условия",
@@ -454,6 +475,27 @@ const translations = {
     "market.treatRest": " cafés, shops and hotels.",
     "market.corporate": "Corporate orders, events and catering.",
     "contact.title": "Contact options",
+    "inq.title": "Send an inquiry",
+    "inq.intro": "A café, shop, hotel or company? Tell us what you need and we will get back to you with an offer.",
+    "inq.type": "Type of inquiry",
+    "inq.typeHoreca": "Café, shop, hotel",
+    "inq.typeFirm": "Company, event, catering",
+    "inq.company": "Company / contact person",
+    "inq.qty": "Éclairs per month (approx.)",
+    "inq.qtyPh": "e.g. 300",
+    "inq.phone": "Phone",
+    "inq.email": "Email",
+    "inq.info": "Details",
+    "inq.infoPh": "Which kinds of éclairs you need, how often and where we should deliver.",
+    "inq.hint": "Please give at least a phone number or an email so we can reach you.",
+    "inq.send": "Send inquiry",
+    "inq.sending": "Sending…",
+    "inq.consent": "By sending, you agree that we use your details only to reply to you.",
+    "inq.ok": "Thank you! We will contact you soon.",
+    "inq.errGeneric": "Something went wrong, please try again.",
+    "inq.errNet": "No connection. Please try again or call us.",
+    "inq.errContact": "Please give a phone number or an email so we can reach you.",
+    "inq.errFields": "Please fill in the name and the approximate quantity.",
     "footer.note": "Specialized eclair bakery in Varna.",
     "footer.eik": "UIC 208432512",
     "footer.terms": "Terms and conditions",
@@ -607,6 +649,10 @@ function setLanguage(language) {
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const value = translations[language][element.dataset.i18n];
     if (value) element.textContent = value;
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    const value = translations[language][element.dataset.i18nPlaceholder];
+    if (value) element.setAttribute("placeholder", value);
   });
 
   // replay the writing effect for the (possibly just-swapped) hero line
@@ -1957,3 +2003,61 @@ document.addEventListener("click", function (e) {
   var a = e.target.closest && e.target.closest(".market-announcement a");
   if (a && e.detail) a.blur();
 });
+
+/* ---------- inquiry form -> ERP ProdSync (https://app.ekleria.bg/api/inquiry) ---------- */
+(function initInquiryForm() {
+  const form = document.getElementById("inquiry-form");
+  if (!form) return;
+  const ENDPOINT = "https://app.ekleria.bg/api/inquiry";
+  const status = document.getElementById("inquiry-status");
+  const button = form.querySelector(".inq-send");
+  let busy = false;
+  const t = (key) => (translations[currentLanguage] && translations[currentLanguage][key]) || translations.bg[key] || "";
+  function say(text, kind) {
+    status.textContent = text || "";
+    status.className = "inq-status" + (kind ? " is-" + kind : "");
+  }
+  form.addEventListener("input", () => { if (!busy && status.classList.contains("is-error")) say(""); });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const f = form.elements;
+    const data = {
+      company: f.company.value.trim(),
+      qty_month: f.qty_month.value.trim(),
+      source: (form.querySelector('input[name="source"]:checked') || {}).value || "horeca",
+      website: f.website.value
+    };
+    ["phone", "email", "message"].forEach((name) => { const v = f[name].value.trim(); if (v) data[name] = v; });
+    if (!data.company || !data.qty_month) { say(t("inq.errFields"), "error"); (!data.company ? f.company : f.qty_month).focus(); return; }
+    if (!data.phone && !data.email) { say(t("inq.errContact"), "error"); f.phone.focus(); return; }
+    if (data.email && !f.email.checkValidity()) { f.email.reportValidity(); return; }
+
+    busy = true; button.disabled = true; form.setAttribute("aria-busy", "true");
+    button.textContent = t("inq.sending"); say("");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+      let result = null;
+      try { result = await response.json(); } catch (e) { /* not JSON */ }
+      if (result && result.ok) {
+        say(t("inq.ok"), "ok");
+        form.reset();
+      } else {
+        say((result && result.error) || t("inq.errGeneric"), "error");
+      }
+    } catch (error) {
+      say(t("inq.errNet"), "error");
+    } finally {
+      clearTimeout(timer);
+      busy = false; button.disabled = false; form.removeAttribute("aria-busy");
+      button.textContent = t("inq.send");
+    }
+  });
+})();
