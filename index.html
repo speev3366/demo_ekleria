@@ -329,7 +329,7 @@
               <h3 data-i18n="services.three.title">Зареждане на магазини и HoReCa</h3>
               <p data-i18n="services.three.copy">Редовни доставки на еклери за магазини, кафенета, сладкарници и хотели — с постоянно качество и разпознаваем вкус.</p>
               <div class="service-ticker" data-ticker><span class="service-ticker-dot" aria-hidden="true"></span><span class="service-ticker-track"><span data-i18n="services.three.f1" class="is-on">Редовни заявки</span><span data-i18n="services.three.f2">Доставка до обекта</span><span data-i18n="services.three.f3">Партньорски отношения</span></span></div>
-              <a class="service-cta" data-mail="horeca" href="mailto:pekarnaekleria@gmail.com?subject=%D0%97%D0%B0%D0%BF%D0%B8%D1%82%D0%B2%D0%B0%D0%BD%D0%B5%20%D0%B7%D0%B0%20%D0%BE%D1%84%D0%B5%D1%80%D1%82%D0%B0%20%E2%80%93%20%D0%B7%D0%B0%D1%80%D0%B5%D0%B6%D0%B4%D0%B0%D0%BD%D0%B5%20%D0%BD%D0%B0%20%D0%BE%D0%B1%D0%B5%D0%BA%D1%82&amp;body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D0%B5%D0%B9%D1%82%D0%B5%2C%0D%0A%0D%0A%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B2%D0%B0%D0%BC%D0%B5%20%D1%81%D0%B5%20%D0%BE%D1%82%20%D1%80%D0%B5%D0%B4%D0%BE%D0%B2%D0%BD%D0%B8%20%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B8%20%D0%BD%D0%B0%20%D0%B5%D0%BA%D0%BB%D0%B5%D1%80%D0%B8.%0D%0A%0D%0A%D0%A4%D0%B8%D1%80%D0%BC%D0%B0%20/%20%D0%BE%D0%B1%D0%B5%D0%BA%D1%82%3A%0D%0A%D0%A2%D0%B8%D0%BF%20%D0%BE%D0%B1%D0%B5%D0%BA%D1%82%20%28%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD%2C%20%D0%BA%D0%B0%D1%84%D0%B5%D0%BD%D0%B5%2C%20%D1%85%D0%BE%D1%82%D0%B5%D0%BB%E2%80%A6%29%3A%0D%0A%D0%90%D0%B4%D1%80%D0%B5%D1%81%3A%0D%0A%D0%9F%D1%80%D0%B8%D0%B1%D0%BB%D0%B8%D0%B7%D0%B8%D1%82%D0%B5%D0%BB%D0%BD%D0%BE%20%D0%BA%D0%BE%D0%BB%D0%B8%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%20%D0%B8%20%D1%87%D0%B5%D1%81%D1%82%D0%BE%D1%82%D0%B0%3A%0D%0A%D0%A2%D0%B5%D0%BB%D0%B5%D1%84%D0%BE%D0%BD%20%D0%B7%D0%B0%20%D0%B2%D1%80%D1%8A%D0%B7%D0%BA%D0%B0%3A%0D%0A%0D%0A%D0%9F%D0%BE%D0%B7%D0%B4%D1%80%D0%B0%D0%B2%D0%B8%2C"><span data-i18n="services.quote">Поискайте оферта</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.8h16v10.4H4V6.8Z"/><path d="m4.7 7.5 7.3 5.8 7.3-5.8"/></svg></a>
+              <a class="service-cta" href="#inquiry"><span data-i18n="services.quote">Поискайте оферта</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.8h16v10.4H4V6.8Z"/><path d="m4.7 7.5 7.3 5.8 7.3-5.8"/></svg></a>
             </div>
           </article>
           <article id="service-corporate">
@@ -688,7 +688,7 @@
                 <label class="inq-field inq-c2"><span data-i18n="inq.company">Име на фирма / лице за контакт</span>
                   <input name="company" type="text" autocomplete="organization" maxlength="120" required></label>
                 <label class="inq-field inq-c2"><span data-i18n="inq.qty">Еклери на месец (приблизително)</span>
-                  <input name="qty_month" type="number" inputmode="numeric" min="1" step="1" data-i18n-placeholder="inq.qtyPh" placeholder="напр. 300" required></label>
+                  <input name="qty_month" type="text" inputmode="numeric" autocomplete="off" maxlength="12" data-i18n-placeholder="inq.qtyPh" placeholder="напр. 300" required></label>
                 <label class="inq-field inq-c3"><span data-i18n="inq.phone">Телефон</span>
                   <input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
                 <label class="inq-field inq-c3 inq-email"><span data-i18n="inq.email">Имейл</span>
@@ -714,7 +714,7 @@
       <span class="footer-copy" data-i18n="footer.copyright">© 2026 Пекарна Еклерия. Специализирана пекарна за еклери във Варна. Всички права запазени.</span>
     </footer>
 
-    <script src="script.js?v=gold-noir-97"></script>
+    <script src="script.js?v=gold-noir-98"></script>
     <script src="xmas.js?v=5"></script>
   </body>
 </html>
