@@ -2099,6 +2099,8 @@ document.addEventListener("click", function (e) {
   ui.innerHTML = '<button type="button" class="cs-btn" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + uid + '-list"><span class="cs-val"></span></button>' +
     '<ul class="cs-list" role="listbox" id="' + uid + '-list" tabindex="-1" hidden></ul>';
   wrap.insertBefore(ui, select);
+  const caption = document.getElementById("inq-who-label");
+  if (caption) caption.addEventListener("click", () => { btn.focus(); btn.click(); });
   /* the dropdown carries its own styles, so a stale cached styles.css can never show it half-styled */
   if (!document.getElementById("cs-style")) {
     const st = document.createElement("style");
@@ -2112,7 +2114,7 @@ document.addEventListener("click", function (e) {
   select.setAttribute("aria-hidden", "true");
   const btn = ui.querySelector(".cs-btn"), list = ui.querySelector(".cs-list"), val = ui.querySelector(".cs-val");
   let items = [], active = -1, typed = "", typedTimer = 0;
-  const label = () => { const l = select.closest("label"); const s = l && l.querySelector(":scope > span"); return s ? s.textContent : ""; };
+  const label = () => { const l = select.closest(".inq-field"); const s = l && l.querySelector(":scope > span"); return s ? s.textContent : ""; };
 
   function build() {
     const options = Array.from(select.options);
@@ -2168,7 +2170,7 @@ document.addEventListener("click", function (e) {
   }
   btn.addEventListener("click", () => (list.hidden ? open() : close()));
   list.addEventListener("mousedown", (e) => e.preventDefault());
-  list.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) choose(items.indexOf(li)); });
+  list.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const li = e.target.closest("li"); if (li) choose(items.indexOf(li)); });
   list.addEventListener("mousemove", (e) => { const li = e.target.closest("li"); if (li) { const i = items.indexOf(li); if (i !== active) setActive(i); } });
   btn.addEventListener("keydown", (e) => {
     const k = e.key;
