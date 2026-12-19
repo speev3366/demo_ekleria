@@ -274,10 +274,15 @@ const translations = {
     "market.corporate": "Фирмени поръчки, събития и кетъринг.",
     "contact.title": "Форми за контакт",
     "inq.title": "Изпрати запитване",
+    "inq.who": "Вие сте:",
+    "inq.whoPh": "Изберете…",
+    "inq.t.shop": "Магазин",
+    "inq.t.cafe": "Кафене",
+    "inq.t.hotel": "Хотел",
+    "inq.t.catering": "Кетъринг",
+    "inq.t.private": "Частни поръчки",
+    "inq.t.other": "Друго",
     "inq.intro": "Кафене, магазин, хотел или фирма? Кажете ни какво ви трябва и ще се свържем с вас с оферта.",
-    "inq.type": "Вид запитване",
-    "inq.typeHoreca": "Кафене, магазин, хотел",
-    "inq.typeFirm": "Фирма, събитие, кетъринг",
     "inq.company": "Име на фирма / лице за контакт",
     "inq.qty": "Еклери на месец (приблизително)",
     "inq.qtyPh": "напр. 300",
@@ -293,7 +298,7 @@ const translations = {
     "inq.errGeneric": "Грешка, опитайте пак.",
     "inq.errNet": "Няма връзка. Опитайте пак или ни се обадете.",
     "inq.errContact": "Моля, посочете телефон или имейл, за да се свържем с вас.",
-    "inq.errFields": "Моля, попълнете името и приблизителното количество.",
+    "inq.errFields": "Моля, изберете кой сте и попълнете името и приблизителното количество.",
     "footer.note": "Специализирана пекарна за еклери във Варна.",
     "footer.eik": "ЕИК 208432512",
     "footer.terms": "Общи условия",
@@ -476,10 +481,15 @@ const translations = {
     "market.corporate": "Corporate orders, events and catering.",
     "contact.title": "Contact options",
     "inq.title": "Send an inquiry",
+    "inq.who": "You are a:",
+    "inq.whoPh": "Choose…",
+    "inq.t.shop": "Shop",
+    "inq.t.cafe": "Café",
+    "inq.t.hotel": "Hotel",
+    "inq.t.catering": "Catering company",
+    "inq.t.private": "Private customer",
+    "inq.t.other": "Other",
     "inq.intro": "A café, shop, hotel or company? Tell us what you need and we will get back to you with an offer.",
-    "inq.type": "Type of inquiry",
-    "inq.typeHoreca": "Café, shop, hotel",
-    "inq.typeFirm": "Company, event, catering",
     "inq.company": "Company / contact person",
     "inq.qty": "Éclairs per month (approx.)",
     "inq.qtyPh": "e.g. 300",
@@ -495,7 +505,7 @@ const translations = {
     "inq.errGeneric": "Something went wrong, please try again.",
     "inq.errNet": "No connection. Please try again or call us.",
     "inq.errContact": "Please give a phone number or an email so we can reach you.",
-    "inq.errFields": "Please fill in the name and the approximate quantity.",
+    "inq.errFields": "Please choose who you are and fill in the name and the approximate quantity.",
     "footer.note": "Specialized eclair bakery in Varna.",
     "footer.eik": "UIC 208432512",
     "footer.terms": "Terms and conditions",
@@ -2009,6 +2019,9 @@ document.addEventListener("click", function (e) {
   const form = document.getElementById("inquiry-form");
   if (!form) return;
   const ENDPOINT = "https://app.ekleria.bg/api/inquiry";
+  /* until the ERP stores business_type itself, the type is also written at the start of the message */
+  const TYPE_IN_MESSAGE = true;
+  const SOURCE_BY_TYPE = { "Магазин": "horeca", "Кафене": "horeca", "Хотел": "horeca", "Кетъринг": "firmeni" };
   const status = document.getElementById("inquiry-status");
   const button = form.querySelector(".inq-send");
   let busy = false;
@@ -2022,14 +2035,24 @@ document.addEventListener("click", function (e) {
     event.preventDefault();
     if (busy) return;
     const f = form.elements;
+    const type = f.business_type.value;
     const data = {
       company: f.company.value.trim(),
       qty_month: f.qty_month.value.trim(),
-      source: (form.querySelector('input[name="source"]:checked') || {}).value || "horeca",
       website: f.website.value
     };
+    /* "Вид обект" is free text for the ERP (business_type); the list on the site can change any time */
+    if (type) {
+      data.business_type = type;
+      if (SOURCE_BY_TYPE[type]) data.source = SOURCE_BY_TYPE[type];
+    }
     ["phone", "email", "message"].forEach((name) => { const v = f[name].value.trim(); if (v) data[name] = v; });
-    if (!data.company || !data.qty_month) { say(t("inq.errFields"), "error"); (!data.company ? f.company : f.qty_month).focus(); return; }
+    if (type && TYPE_IN_MESSAGE) data.message = "Вид обект: " + type + (data.message ? "\n" + data.message : "");
+    if (!type || !data.company || !data.qty_month) {
+      say(t("inq.errFields"), "error");
+      (!type ? f.business_type : !data.company ? f.company : f.qty_month).focus();
+      return;
+    }
     if (!data.phone && !data.email) { say(t("inq.errContact"), "error"); f.phone.focus(); return; }
     if (data.email && !f.email.checkValidity()) { f.email.reportValidity(); return; }
 
@@ -2053,6 +2076,7 @@ document.addEventListener("click", function (e) {
         say((result && result.error) || t("inq.errGeneric"), "error");
       }
     } catch (error) {
+      console.warn("[inquiry] request failed (network, CORS or timeout):", error);
       say(t("inq.errNet"), "error");
     } finally {
       clearTimeout(timer);

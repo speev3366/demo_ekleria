@@ -4307,29 +4307,28 @@ html.js-reveal [data-reveal].is-visible {
 .inquiry-head h3 { margin: 0 0 6px; font-size: 1.65rem; color: var(--ink); font-family: var(--serif); font-weight: 600; line-height: 1.08; }
 .inquiry-head p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.55; max-width: 62ch; }
 .inquiry-form { display: grid; gap: 16px; position: relative; text-align: left; }
-.inq-type { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.inq-pill { position: relative; cursor: pointer; }
-.inq-pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.inq-pill span {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; border-radius: 999px;
-  border: 1px solid rgba(138, 90, 40, .38); background: rgba(251, 244, 231, .6);
-  color: var(--ink-soft); font-size: .82rem; font-weight: 700; letter-spacing: .02em;
-  transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
-}
-.inq-pill input:checked + span { background: linear-gradient(150deg, var(--cocoa), var(--espresso)); border-color: rgba(232, 181, 99, .5); color: var(--gold-3); }
-.inq-pill input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
-.inq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.inq-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 18px; }
+.inq-c2 { grid-column: span 2; }
+.inq-c3 { grid-column: span 3; }
 .inq-field { display: grid; gap: 6px; min-width: 0; }
 .inq-field > span { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bronze); }
 .inq-wide { grid-column: 1 / -1; }
-.inq-field input, .inq-field textarea {
+@media (max-width: 860px) { .inq-c2, .inq-c3 { grid-column: span 3; } .inq-email { grid-column: 1 / -1; } }
+.inq-field input, .inq-field textarea, .inq-field select {
   width: 100%; box-sizing: border-box; padding: 13px 16px; border-radius: 14px;
-  border: 1px solid rgba(138, 90, 40, .34); background: var(--paper); color: var(--ink);
-  font: 500 16px/1.4 var(--sans); transition: border-color .25s var(--ease), box-shadow .25s var(--ease);
+  border: 1px solid rgba(138, 90, 40, .3);
+  background: linear-gradient(180deg, rgba(138, 90, 40, .07), rgba(255, 249, 236, .22));
+  box-shadow: inset 0 2px 5px rgba(107, 74, 34, .12), 0 1px 0 rgba(255, 250, 238, .55);
+  color: var(--ink); font: 500 16px/1.4 var(--sans); transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
 }
+.inq-select { position: relative; display: block; }
+.inq-select::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--bronze); border-bottom: 2px solid var(--bronze); rotate: 45deg; pointer-events: none; }
+.inq-field select { appearance: none; -webkit-appearance: none; padding-right: 44px; min-height: 51px; cursor: pointer; }
+.inq-field select:invalid { color: rgba(91, 70, 48, .6); }
+.inq-field select option { color: var(--ink); background: var(--paper); }
 .inq-field textarea { resize: vertical; min-height: 96px; }
 .inq-field input::placeholder, .inq-field textarea::placeholder { color: rgba(91, 70, 48, .55); }
-.inq-field input:focus, .inq-field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 151, 63, .28); }
+.inq-field input:focus, .inq-field textarea:focus, .inq-field select:focus { outline: none; border-color: var(--gold); background: linear-gradient(180deg, rgba(138, 90, 40, .05), rgba(255, 249, 236, .38)); box-shadow: inset 0 2px 5px rgba(107, 74, 34, .1), 0 0 0 3px rgba(201, 151, 63, .28); }
 .inq-trap { position: absolute !important; left: -9999px !important; top: auto; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .inq-hint, .inq-consent { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--ink-soft); }
 .inq-consent a { color: var(--bronze); text-decoration: underline; text-underline-offset: 2px; }
@@ -4349,7 +4348,10 @@ html.js-reveal [data-reveal].is-visible {
 @media (max-width: 640px) {
   .inquiry-panel { margin-top: 18px; }
   .inq-grid { grid-template-columns: minmax(0, 1fr); }
-  .inq-pill, .inq-pill span { width: 100%; box-sizing: border-box; }
-  .inq-pill span { justify-content: center; }
+  .inq-c2, .inq-c3 { grid-column: 1 / -1; }
   .inq-send { width: 100%; }
 }
+
+/* selected text must stay readable on the cream cards (the global gold-on-gold selection is for the dark page) */
+.visit-card ::selection, .inquiry-panel ::selection { background: #2a190d; color: #f3d9a4; -webkit-text-fill-color: #f3d9a4; text-shadow: none; }
+.inq-field input::selection, .inq-field textarea::selection { background: #2a190d; color: #f3d9a4; -webkit-text-fill-color: #f3d9a4; }
